@@ -1,0 +1,147 @@
+import React, { useState } from "react";
+
+export default function TorneoFutbolApp() {
+  const [teams, setTeams] = useState([
+    { name: "10.1 + 10.8", points: 0, gf: 0, ga: 0, pj: 0 },
+    { name: "10.3 + 10.5", points: 0, gf: 0, ga: 0, pj: 0 },
+    { name: "10.6", points: 0, gf: 0, ga: 0, pj: 0 },
+    { name: "10.7", points: 0, gf: 0, ga: 0, pj: 0 },
+    { name: "10.9", points: 0, gf: 0, ga: 0, pj: 0 },
+    { name: "10.10", points: 0, gf: 0, ga: 0, pj: 0 },
+  ]);
+
+  const [matches, setMatches] = useState([]);
+  const [match, setMatch] = useState({ home: "", away: "", homeGoals: "", awayGoals: "" });
+
+  const addMatch = () => {
+    if (!match.home || !match.away) return;
+
+    const homeGoals = parseInt(match.homeGoals);
+    const awayGoals = parseInt(match.awayGoals);
+
+    const updatedTeams = teams.map((t) => {
+      if (t.name === match.home) {
+        let points = t.points;
+        if (homeGoals > awayGoals) points += 3;
+        else if (homeGoals === awayGoals) points += 1;
+
+        return {
+          ...t,
+          points,
+          pj: t.pj + 1,
+          gf: t.gf + homeGoals,
+          ga: t.ga + awayGoals,
+        };
+      }
+
+      if (t.name === match.away) {
+        let points = t.points;
+        if (awayGoals > homeGoals) points += 3;
+        else if (homeGoals === awayGoals) points += 1;
+
+        return {
+          ...t,
+          points,
+          pj: t.pj + 1,
+          gf: t.gf + awayGoals,
+          ga: t.ga + homeGoals,
+        };
+      }
+
+      return t;
+    });
+
+    setTeams(updatedTeams);
+    setMatches([...matches, match]);
+    setMatch({ home: "", away: "", homeGoals: "", awayGoals: "" });
+  };
+
+  const sortedTable = [...teams].sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    return b.gf - b.ga - (a.gf - a.ga);
+  });
+
+  return (
+    <div style={{ padding: 20, fontFamily: "Arial" }}>
+      <h1>🏆 Copa Interclases</h1>
+
+      <h2>Registrar Partido</h2>
+
+      <select
+        value={match.home}
+        onChange={(e) => setMatch({ ...match, home: e.target.value })}
+      >
+        <option value="">Equipo local</option>
+        {teams.map((t) => (
+          <option key={t.name} value={t.name}>{t.name}</option>
+        ))}
+      </select>
+
+      <input
+        type="number"
+        placeholder="Goles local"
+        value={match.homeGoals}
+        onChange={(e) => setMatch({ ...match, homeGoals: e.target.value })}
+        style={{ marginLeft: 10 }}
+      />
+
+      <br /><br />
+
+      <select
+        value={match.away}
+        onChange={(e) => setMatch({ ...match, away: e.target.value })}
+      >
+        <option value="">Equipo visitante</option>
+        {teams.map((t) => (
+          <option key={t.name} value={t.name}>{t.name}</option>
+        ))}
+      </select>
+
+      <input
+        type="number"
+        placeholder="Goles visitante"
+        value={match.awayGoals}
+        onChange={(e) => setMatch({ ...match, awayGoals: e.target.value })}
+        style={{ marginLeft: 10 }}
+      />
+
+      <br /><br />
+
+      <button onClick={addMatch}>Registrar</button>
+
+      <h2 style={{ marginTop: 40 }}>Tabla de Posiciones</h2>
+
+      <table border="1" cellPadding="10" style={{ borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th>Equipo</th>
+            <th>PJ</th>
+            <th>Puntos</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>DG</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sortedTable.map((team) => (
+            <tr key={team.name}>
+              <td>{team.name}</td>
+              <td>{team.pj}</td>
+              <td>{team.points}</td>
+              <td>{team.gf}</td>
+              <td>{team.ga}</td>
+              <td>{team.gf - team.ga}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 style={{ marginTop: 40 }}>Resultados</h2>
+      {matches.map((m, i) => (
+        <p key={i}>
+          {m.home} {m.homeGoals} - {m.awayGoals} {m.away}
+        </p>
+      ))}
+    </div>
+  );
+}
