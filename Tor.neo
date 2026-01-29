@@ -1,3 +1,7 @@
+"scripts": {
+  "start": "react-scripts start",
+  "build": "react-scripts build"
+}
 import React, { useState } from "react";
 
 export default function TorneoFutbolApp() {
